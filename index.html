@@ -83,8 +83,8 @@
   <!-- スタート -->
   <section class="slide active" id="s-start">
     <h1>15時のティータイム、<br>横浜駅で</h1>
-    <p class="subtitle">横浜駅周辺のカフェ6店から選ぶ、5つの質問と最後の決め手</p>
-    <p class="message">この6店は、作者が行ったことのあるお店の中から、<br>独断と偏見で選びました</p>
+    <p class="subtitle">横浜駅周辺のカフェ8店から選ぶ、5つの質問と最後の決め手</p>
+    <p class="message">この8店は、作者が行ったことのあるお店の中から、<br>独断と偏見で選びました</p>
     <div class="rule"><span>◆</span></div>
     <button class="start-btn" onclick="startQuiz()">診断をはじめる</button>
     <p class="footer-note">予算感は概算です。調査日：2026年12月24日</p>
@@ -133,7 +133,7 @@
     </div>
     <div class="actions">
       <button class="start-btn" onclick="go('s-start')">最初からもう一度</button>
-      <button class="ghost-btn" onclick="go('s-all')">全6店の一覧を見る</button>
+      <button class="ghost-btn" onclick="go('s-all')">全8店の一覧を見る</button>
     </div>
     <p class="footer-note">予算感は概算です。調査日：2026年12月24日</p>
   </section>
@@ -141,7 +141,7 @@
   <!-- 一覧 -->
   <section class="slide" id="s-all">
     <p class="q-label">ALL SHOPS</p>
-    <p class="q-text" style="font-size:19px;">掲載店一覧（全6店）</p>
+    <p class="q-text" style="font-size:19px;">掲載店一覧（全8店）</p>
     <div class="all-list" id="all-list"></div>
     <div class="actions">
       <button class="start-btn" onclick="go('s-start')">最初からもう一度</button>
@@ -170,33 +170,39 @@ var STORES = {
     drink:"フルーツティー（アイス）", sweets:"ティラミス", budget:"約1,100〜1,600円"},
   gran: {name:"e.a.gran", place:"そごう横浜店 10F｜メイン：コーヒー",
     feature:"おしゃれ空間でのんびりできる",
-    drink:"季節ごとに変わる甘いご褒美ドリンク", sweets:null, budget:"約1,300〜1,600円"}
+    drink:"季節ごとに変わる甘いご褒美ドリンク", sweets:null, budget:"約1,300〜1,600円"},
+  harbs: {name:"HARBS", place:"ルミネ横浜 1F｜メイン：紅茶",
+    feature:"ケーキがどれも大きめサイズ。たっぷり食べる余裕がある日に。",
+    drink:"カモミールブレンド", sweets:"ケーキ各種（どれも大きめサイズ）", budget:"約1,600〜2,400円"},
+  tsubakiya: {name:"椿屋カフェ", place:"そごう横浜店 9F｜メイン：コーヒー",
+    feature:"大正ロマンみたいな雰囲気で、コーヒーがおいしい。",
+    drink:"椿屋スペシャルティブレンド", sweets:"シフォンケーキ", budget:"約1,580円前後"}
 };
 /* 選択肢ごとの加点（お店ごとの比重調整つき） */
 var QUESTIONS = [
   {text:"飲み物の気分は？", choices:[
-    {label:"紅茶", pts:{samovar:2, at:2, lamille:1}},
-    {label:"コーヒー", pts:{oslo:2, lamille:2, gran:1}},
-    {label:"どちらでも", pts:{oeuf:2, gran:2, at:1, lamille:1}}
+    {label:"紅茶", pts:{samovar:2, at:2, lamille:1, harbs:2}},
+    {label:"コーヒー", pts:{oslo:2, lamille:2, gran:1, tsubakiya:2}},
+    {label:"どちらでも", pts:{oeuf:2, gran:2, at:1, lamille:1, harbs:1, tsubakiya:1}}
   ]},
   {text:"過ごし方は？", choices:[
-    {label:"複数人でのんびり", pts:{lamille:2, at:2, oeuf:1}},
-    {label:"一人でのんびり", pts:{gran:2, samovar:1, oslo:1}},
+    {label:"複数人でのんびり", pts:{lamille:2, at:2, oeuf:1, harbs:1, tsubakiya:1}},
+    {label:"一人でのんびり", pts:{gran:2, samovar:1, oslo:1, harbs:1, tsubakiya:1}},
     {label:"少しだけ", pts:{oslo:2, oeuf:2}}
   ]},
   {text:"甘いものは？", choices:[
-    {label:"ケーキを食べたい", pts:{lamille:2, at:2, samovar:1}},
-    {label:"ケーキまでいかないけど、スイーツは食べたい", pts:{oeuf:2, oslo:2}},
+    {label:"ケーキを食べたい", pts:{lamille:2, at:2, samovar:1, harbs:2, tsubakiya:2}},
+    {label:"ケーキまでいかないけど、スイーツは食べたい", pts:{oeuf:2, oslo:2, tsubakiya:1}},
     {label:"甘いドリンクで十分", pts:{gran:2}}
   ]},
   {text:"予算は？", choices:[
     {label:"抑えたい", pts:{oeuf:2, oslo:2, samovar:1}},
-    {label:"普通", pts:{samovar:2, gran:1, at:1}},
-    {label:"少し贅沢でもいい", pts:{at:2, lamille:2, gran:1}}
+    {label:"普通", pts:{samovar:2, gran:1, at:1, harbs:1, tsubakiya:1}},
+    {label:"少し贅沢でもいい", pts:{at:2, lamille:2, gran:1, harbs:2, tsubakiya:1}}
   ]},
   {text:"雰囲気は？", choices:[
-    {label:"カジュアル", pts:{at:2, oeuf:2, oslo:1, gran:2}},
-    {label:"落ち着いた感じ", pts:{samovar:2, lamille:2}}
+    {label:"カジュアル", pts:{at:2, oeuf:2, oslo:1, gran:2, harbs:1}},
+    {label:"落ち着いた感じ", pts:{samovar:2, lamille:2, harbs:1, tsubakiya:2}}
   ]}
 ];
 var current = 0;
@@ -258,8 +264,8 @@ function showResult(important){
   });
   var best = null, bestScore = -1, bestQ5 = -1;
   Object.keys(STORES).forEach(function(k){
-    /* サモアールは並ぶので「少しだけ（さっと入りたい）」の時は結果に出さない */
-    if(k === 'samovar' && answers[1] === 2){ return; }
+    /* サモアールは並ぶ、HARBSは大きめケーキ＋ワンドリンク必須なので、「少しだけ（さっと入りたい）」の時は結果に出さない */
+    if((k === 'samovar' || k === 'harbs') && answers[1] === 2){ return; }
     var tie = imp[k] || 0;
     if(scores[k] > bestScore || (scores[k] === bestScore && tie > bestQ5)){
       best = k; bestScore = scores[k]; bestQ5 = tie;
@@ -278,7 +284,7 @@ function showResult(important){
   go('s-result');
 }
 (function(){
-  var order=['lamille','oslo','at','samovar','oeuf','gran'];
+  var order=['lamille','oslo','at','samovar','oeuf','gran','harbs','tsubakiya'];
   var html='';
   for(var i=0;i<order.length;i++){
     var s=STORES[order[i]];
