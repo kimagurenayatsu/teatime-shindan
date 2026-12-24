@@ -262,6 +262,9 @@ function showResult(important){
     Object.keys(pts).forEach(function(k){ scores[k]+=pts[k]*mult; });
     if(qi === important || (important === -1 && qi === QUESTIONS.length-1)){ imp = pts; }
   });
+  /* メインの飲み物と逆の気分を選んだ店は減点（ラミルとウフは対象外） */
+  if(answers[0] === 0){ ['oslo','gran','tsubakiya'].forEach(function(k){ scores[k]-=3; }); }
+  if(answers[0] === 1){ ['samovar','at','harbs'].forEach(function(k){ scores[k]-=3; }); }
   var best = null, bestScore = -1, bestQ5 = -1;
   Object.keys(STORES).forEach(function(k){
     /* サモアールは並ぶ、HARBSは大きめケーキ＋ワンドリンク必須なので、「少しだけ（さっと入りたい）」の時は結果に出さない */
