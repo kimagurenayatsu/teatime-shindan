@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>15時のティータイム診断｜横浜駅周辺カフェ</title>
+<style>
+  :root{
+    --ivory:#faf5ea; --card:#fffdf6; --bordeaux:#6e2026; --bordeaux-d:#54202a;
+    --gold:#a8843e; --gold-l:#e8d5a8; --ink:#3a2c26; --muted:#7a6654;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; background:var(--ivory); color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+    display:flex; justify-content:center;
+  }
+  .frame{
+    width:100%; max-width:560px; min-height:100vh;
+    border-left:3px double var(--bordeaux); border-right:3px double var(--bordeaux);
+    padding:28px 20px 40px; position:relative;
+  }
+  .ornament{color:var(--gold); text-align:center; font-size:20px; letter-spacing:.5em; margin:4px 0 10px;}
+  h1{color:var(--bordeaux-d); text-align:center; font-size:30px; line-height:1.35; margin:6px 0 4px;}
+  .subtitle{text-align:center; font-family:sans-serif; font-size:14px; color:var(--ink); font-weight:bold; margin:10px 0 2px;}
+  .message{text-align:center; font-family:sans-serif; font-size:12.5px; color:var(--muted); margin:2px 0 18px; line-height:1.7;}
+  .rule{display:flex; align-items:center; gap:10px; margin:14px auto 20px; max-width:340px;}
+  .rule::before,.rule::after{content:""; flex:1; border-top:1px solid var(--gold);}
+  .rule span{color:var(--bordeaux); font-size:12px;}
+  .slide{display:none;}
+  .slide.active{display:block; animation:fade .35s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+  .q-label{text-align:center; color:var(--gold); font-family:sans-serif; font-size:12px; letter-spacing:.3em; margin-bottom:6px;}
+  .q-text{text-align:center; font-size:21px; font-weight:bold; color:var(--bordeaux-d); margin:0 0 20px; line-height:1.5;}
+  .choices{display:flex; flex-direction:column; gap:12px;}
+  button.choice{
+    font-family:sans-serif; font-size:16.5px; text-align:left;
+    background:var(--card); color:var(--ink);
+    border:1.5px solid var(--gold); border-radius:12px;
+    padding:16px 18px; cursor:pointer; width:100%;
+    box-shadow:0 2px 6px rgba(84,32,42,.08);
+  }
+  button.choice:active{background:var(--gold-l);}
+  .start-btn{
+    display:block; margin:8px auto 0; font-family:sans-serif; font-size:17px; font-weight:bold;
+    background:var(--bordeaux); color:#fff8eb; border:none; border-radius:999px;
+    padding:15px 42px; cursor:pointer;
+  }
+  .start-btn:active{background:var(--bordeaux-d);}
+  .result-head{
+    background:var(--bordeaux); color:#fff8eb; border-radius:12px 12px 0 0;
+    padding:16px 18px 12px;
+  }
+  .result-head .you{font-family:sans-serif; font-size:12px; color:var(--gold-l); letter-spacing:.2em;}
+  .result-head .name{font-size:24px; font-weight:bold; margin-top:4px; line-height:1.3;}
+  .result-head .place{font-family:sans-serif; font-size:13.5px; color:var(--gold-l); margin-top:5px;}
+  .result-body{
+    background:var(--card); border:1.5px solid var(--gold); border-top:none;
+    border-radius:0 0 12px 12px; padding:16px 18px 8px; font-family:sans-serif;
+  }
+  .result-body dl{margin:0;}
+  .result-body dt{font-size:12.5px; color:var(--muted); font-weight:bold; margin-top:10px;}
+  .result-body dd{margin:2px 0 0; font-size:15.5px; line-height:1.65;}
+  .result-body .budget{color:var(--bordeaux); font-weight:bold; font-size:18px; font-family:serif;}
+  .actions{display:flex; flex-direction:column; gap:10px; margin-top:22px; align-items:center;}
+  .ghost-btn{
+    font-family:sans-serif; font-size:14.5px; background:none; color:var(--bordeaux);
+    border:1.5px solid var(--bordeaux); border-radius:999px; padding:11px 30px; cursor:pointer;
+  }
+  .footer-note{text-align:center; font-family:sans-serif; font-size:11.5px; color:var(--muted); margin-top:26px; line-height:1.7;}
+  .all-list{margin-top:8px;}
+  .all-item{border-top:1px solid var(--gold-l); padding:10px 2px; font-family:sans-serif;}
+  .all-item .n{font-weight:bold; font-size:15px; color:var(--bordeaux-d); font-family:serif;}
+  .all-item .p{font-size:12px; color:var(--muted); margin-left:6px;}
+  .all-item .f{font-size:13.5px; margin-top:2px; line-height:1.6;}
+  .back-link{display:block; text-align:center; margin-top:14px; font-family:sans-serif; font-size:13.5px; color:var(--bordeaux); background:none; border:none; cursor:pointer; width:100%;}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="ornament">❖</div>
+
+  <!-- スタート -->
+  <section class="slide active" id="s-start">
+    <h1>15時のティータイム、<br>横浜駅で</h1>
+    <p class="subtitle">横浜駅周辺のカフェ6店から選ぶ、5つの質問と最後の決め手</p>
+    <p class="message">この6店は、作者が行ったことのあるお店の中から、<br>独断と偏見で選びました</p>
+    <div class="rule"><span>◆</span></div>
+    <button class="start-btn" onclick="startQuiz()">診断をはじめる</button>
+    <p class="footer-note">予算感は概算です。調査日：2026年12月24日</p>
+  </section>
+
+  <!-- 質問（JSで生成） -->
+  <section class="slide" id="s-q">
+    <p class="q-label" id="q-label"></p>
+    <p class="q-text" id="q-text"></p>
+    <div class="choices" id="q-choices"></div>
+    <button class="back-link" id="q-back" onclick="backQ()">← もどる</button>
+  </section>
+
+
+  <!-- 最終質問 -->
+  <section class="slide" id="s-final">
+    <p class="q-label">LAST QUESTION</p>
+    <p class="q-text">最後に聞くね。<br>いちばん大事にしたいのはどれ？</p>
+    <div class="choices">
+      <button class="choice" onclick="finish(0)">飲み物</button>
+      <button class="choice" onclick="finish(1)">過ごし方</button>
+      <button class="choice" onclick="finish(2)">甘いもの</button>
+      <button class="choice" onclick="finish(3)">予算</button>
+      <button class="choice" onclick="finish(4)">雰囲気</button>
+      <button class="choice" onclick="finish(-1)">特にない</button>
+    </div>
+    <button class="back-link" onclick="backToQ5()">← 前の質問にもどる</button>
+  </section>
+
+  <!-- 結果 -->
+  <section class="slide" id="s-result">
+    <p class="q-label">RESULT</p>
+    <p class="q-text" style="font-size:18px;">今日のあなたにおすすめのお店は</p>
+    <div class="result-head">
+      <div class="you">TODAY'S TEA TIME</div>
+      <div class="name" id="r-name"></div>
+      <div class="place" id="r-place"></div>
+    </div>
+    <div class="result-body">
+      <dl>
+        <dt>特徴</dt><dd id="r-feature"></dd>
+        <dt id="r-drink-label">おすすめドリンク</dt><dd id="r-drink"></dd>
+        <dt id="r-sweets-label">おすすめスイーツ</dt><dd id="r-sweets"></dd>
+        <dt>予算感</dt><dd class="budget" id="r-budget"></dd>
+      </dl>
+    </div>
+    <div class="actions">
+      <button class="start-btn" onclick="go('s-start')">最初からもう一度</button>
+      <button class="ghost-btn" onclick="go('s-all')">全6店の一覧を見る</button>
+    </div>
+    <p class="footer-note">予算感は概算です。調査日：2026年12月24日</p>
+  </section>
+
+  <!-- 一覧 -->
+  <section class="slide" id="s-all">
+    <p class="q-label">ALL SHOPS</p>
+    <p class="q-text" style="font-size:19px;">掲載店一覧（全6店）</p>
+    <div class="all-list" id="all-list"></div>
+    <div class="actions">
+      <button class="start-btn" onclick="go('s-start')">最初からもう一度</button>
+    </div>
+    <p class="footer-note">予算感は概算です。調査日：2026年12月24日</p>
+  </section>
+</div>
+
+<script>
+var STORES = {
+  lamille: {name:"クラシックカフェラミル", place:"相鉄ジョイナス B1｜メイン：コーヒー",
+    feature:"紅茶もコーヒーも充実。",
+    drink:"オリジナル マリー・アントワネット ティー<NINA'S>（HOT/ICED）",
+    sweets:"苺のミルフィーユ", budget:"約1,400〜1,800円"},
+  oslo: {name:"オスロコーヒー", place:"相鉄ジョイナス B1｜メイン：コーヒー",
+    feature:"1人席もあるので、ちょっとした時間つぶしにも使える。",
+    drink:"コーヒー（クイーン）", sweets:"デンマークチーズパンケーキ", budget:"約1,100〜1,500円"},
+  at: {name:"アフタヌーンティー・ティールーム", place:"相鉄ジョイナス B1｜メイン：紅茶",
+    feature:"カジュアルに人と入りやすい。気楽な雰囲気。",
+    drink:"スイートフルーツティー（ホット／アイス）", sweets:"アップルパイ", budget:"約1,500〜2,200円"},
+  samovar: {name:"サモアール", place:"相鉄ジョイナス B2｜メイン：紅茶",
+    feature:"紅茶が絶品。並ぶ価値あり。",
+    drink:"フルーツフレーバーティ", sweets:"レインボーケーキ", budget:"約1,100〜1,800円"},
+  oeuf: {name:"サロン ウフ エ モア", place:"そごう横浜店 10F",
+    feature:"コスパ最強、スイーツとドリンクのセットがお手頃",
+    drink:"フルーツティー（アイス）", sweets:"ティラミス", budget:"約1,100〜1,600円"},
+  gran: {name:"e.a.gran", place:"そごう横浜店 10F｜メイン：コーヒー",
+    feature:"おしゃれ空間でのんびりできる",
+    drink:"季節ごとに変わる甘いご褒美ドリンク", sweets:null, budget:"約1,300〜1,600円"}
+};
+/* 選択肢ごとの加点（お店ごとの比重調整つき） */
+var QUESTIONS = [
+  {text:"飲み物の気分は？", choices:[
+    {label:"紅茶", pts:{samovar:2, at:2, lamille:1}},
+    {label:"コーヒー", pts:{oslo:2, lamille:2, gran:1}},
+    {label:"どちらでも", pts:{oeuf:2, gran:2, at:1, lamille:1}}
+  ]},
+  {text:"過ごし方は？", choices:[
+    {label:"複数人でのんびり", pts:{lamille:2, at:2, oeuf:1}},
+    {label:"一人でのんびり", pts:{gran:2, samovar:1, oslo:1}},
+    {label:"少しだけ", pts:{oslo:2, oeuf:2}}
+  ]},
+  {text:"甘いものは？", choices:[
+    {label:"ケーキを食べたい", pts:{lamille:2, at:2, samovar:1}},
+    {label:"ケーキまでいかないけど、スイーツは食べたい", pts:{oeuf:2, oslo:2}},
+    {label:"甘いドリンクで十分", pts:{gran:2}}
+  ]},
+  {text:"予算は？", choices:[
+    {label:"抑えたい", pts:{oeuf:2, oslo:2, samovar:1}},
+    {label:"普通", pts:{samovar:2, gran:1, at:1}},
+    {label:"少し贅沢でもいい", pts:{at:2, lamille:2, gran:1}}
+  ]},
+  {text:"雰囲気は？", choices:[
+    {label:"カジュアル", pts:{at:2, oeuf:2, oslo:1, gran:2}},
+    {label:"落ち着いた感じ", pts:{samovar:2, lamille:2}}
+  ]}
+];
+var current = 0;
+var answers = [];
+function go(id){
+  var slides=document.querySelectorAll('.slide');
+  for(var i=0;i<slides.length;i++){slides[i].classList.remove('active');}
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function startQuiz(){
+  answers = [];
+  current = 0;
+  showQ();
+}
+function showQ(){
+  var q = QUESTIONS[current];
+  document.getElementById('q-label').textContent = 'QUESTION ' + (current+1) + ' / ' + QUESTIONS.length;
+  document.getElementById('q-text').textContent = q.text;
+  var box = document.getElementById('q-choices');
+  box.innerHTML = '';
+  q.choices.forEach(function(c, idx){
+    var b = document.createElement('button');
+    b.className = 'choice';
+    b.textContent = c.label;
+    b.onclick = function(){ answer(idx); };
+    box.appendChild(b);
+  });
+  document.getElementById('q-back').textContent = current === 0 ? '← スタートにもどる' : '← 前の質問にもどる';
+  go('s-q');
+}
+function backQ(){
+  if(current === 0){ go('s-start'); return; }
+  answers.pop();
+  current--;
+  showQ();
+}
+function answer(idx){
+  answers.push(idx);
+  current++;
+  if(current < QUESTIONS.length){ showQ(); } else { go('s-final'); }
+}
+function backToQ5(){
+  answers.pop();
+  current = QUESTIONS.length - 1;
+  showQ();
+}
+function finish(important){
+  showResult(important);
+}
+function showResult(important){
+  var scores = {}, imp = {};
+  Object.keys(STORES).forEach(function(k){ scores[k]=0; });
+  answers.forEach(function(a, qi){
+    var pts = QUESTIONS[qi].choices[a].pts;
+    var mult = (qi === important) ? 2 : 1;
+    Object.keys(pts).forEach(function(k){ scores[k]+=pts[k]*mult; });
+    if(qi === important || (important === -1 && qi === QUESTIONS.length-1)){ imp = pts; }
+  });
+  var best = null, bestScore = -1, bestQ5 = -1;
+  Object.keys(STORES).forEach(function(k){
+    var tie = imp[k] || 0;
+    if(scores[k] > bestScore || (scores[k] === bestScore && tie > bestQ5)){
+      best = k; bestScore = scores[k]; bestQ5 = tie;
+    }
+  });
+  var s = STORES[best];
+  document.getElementById('r-name').textContent = s.name;
+  document.getElementById('r-place').textContent = s.place;
+  document.getElementById('r-feature').textContent = s.feature;
+  document.getElementById('r-drink').textContent = s.drink;
+  var dl = document.getElementById('r-drink-label');
+  var sl = document.getElementById('r-sweets-label'), sw = document.getElementById('r-sweets');
+  if(s.sweets){ dl.textContent='おすすめドリンク'; sl.style.display=''; sw.style.display=''; sw.textContent=s.sweets; }
+  else { dl.textContent='おすすめ'; sl.style.display='none'; sw.style.display='none'; }
+  document.getElementById('r-budget').textContent = s.budget;
+  go('s-result');
+}
+(function(){
+  var order=['lamille','oslo','at','samovar','oeuf','gran'];
+  var html='';
+  for(var i=0;i<order.length;i++){
+    var s=STORES[order[i]];
+    html+='<div class="all-item"><span class="n">'+s.name+'</span><span class="p">'+s.place+'</span><div class="f">'+s.feature+'（予算感 '+s.budget+'）</div></div>';
+  }
+  document.getElementById('all-list').innerHTML=html;
+})();
+</script>
+</body>
+</html>
