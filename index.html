@@ -258,6 +258,8 @@ function showResult(important){
   });
   var best = null, bestScore = -1, bestQ5 = -1;
   Object.keys(STORES).forEach(function(k){
+    /* サモアールは並ぶので「少しだけ（さっと入りたい）」の時は結果に出さない */
+    if(k === 'samovar' && answers[1] === 2){ return; }
     var tie = imp[k] || 0;
     if(scores[k] > bestScore || (scores[k] === bestScore && tie > bestQ5)){
       best = k; bestScore = scores[k]; bestQ5 = tie;
